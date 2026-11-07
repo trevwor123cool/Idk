@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BLACKTOP BRAWL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="view"></div>
+  <div id="hurt"></div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-box tl">
+      <div class="lbl">POSITION</div>
+      <div class="big"><span id="pos">1</span><span class="of">/<span id="tot">1</span></span></div>
+      <div class="row"><span class="lbl">LAP</span><span id="lap">1/3</span></div>
+      <div class="row"><span class="lbl">TIME</span><span id="time">00:00.00</span></div>
+      <div class="row"><span class="lbl">KOs</span><span id="kos">0</span></div>
+    </div>
+    <div class="hud-box tr map"><canvas id="minimap" width="220" height="220"></canvas></div>
+    <div class="hud-box bl">
+      <div class="speed"><span id="spd">000</span><span class="unit">KM/H</span></div>
+      <div class="segbar" id="spdbar"></div>
+      <div class="boost hidden" id="boost">&#9650; BOOST &#9650;</div>
+    </div>
+    <div class="hud-box br">
+      <div class="lbl">YOU</div>
+      <div class="segbar hp" id="hpbar"></div>
+      <div id="rival" class="rival hidden">
+        <div class="lbl"><span id="rivaltag">&#9658;</span> <span id="rivalname">RIVAL</span></div>
+        <div class="segbar hp" id="rivalbar"></div>
+      </div>
+    </div>
+    <div id="feed"></div>
+    <div id="bigmsg"></div>
+    <div id="countdown"></div>
+    <div id="hint"><b>K</b> KICK &nbsp; <b><i class="ar">&#9664;&#9654;</i></b> STEER &nbsp; <b><i class="ar">&#9650;</i></b> GAS &nbsp; <b><i class="ar">&#9660;</i></b> BRAKE &nbsp; <b>P</b> PAUSE</div>
+  </div>
+
+  <!-- ===================== MENU ===================== -->
+  <div id="menu" class="screen hidden">
+    <div class="title-wrap">
+      <div class="kicker">&#9733; MOTO COMBAT RACING &#9733;</div>
+      <h1 class="title"><span class="t1">BLACKTOP</span><span class="t2">BRAWL</span></h1>
+    </div>
+    <div class="menu-row">
+      <div class="panel" id="options">
+        <div class="opt" data-k="ai"><span class="name">AI RIVALS</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
+        <div class="opt" data-k="laps"><span class="name">LAPS</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
+        <div class="opt" data-k="diff"><span class="name">DIFFICULTY</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
+        <div class="opt" data-k="color"><span class="name">YOUR BIKE</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
+        <div class="opt" data-k="pixel"><span class="name">PIXEL MODE</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
+        <div class="opt" data-k="music"><span class="name">MUSIC</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
+        <div class="opt start" data-k="start"><span class="name">&#9658; START RACE &#9668;</span></div>
+      </div>
+      <div class="panel" id="controls">
+        <div class="ptitle">CONTROLS</div>
+        <ul>
+          <li><kbd class="ar">&#9650;</kbd><kbd>W</kbd><span>GAS</span></li>
+          <li><kbd class="ar">&#9660;</kbd><kbd>S</kbd><span>BRAKE</span></li>
+          <li><kbd class="ar">&#9664;</kbd><kbd class="ar">&#9654;</kbd><kbd>A</kbd><kbd>D</kbd><span>STEER</span></li>
+          <li><kbd class="hot">K</kbd><span>KICK! (AUTO-AIMS)</span></li>
+          <li><kbd>J</kbd><kbd>L</kbd><span>KICK LEFT / RIGHT</span></li>
+          <li><kbd>C</kbd><span>CAMERA</span></li>
+          <li><kbd>P</kbd><kbd>ESC</kbd><span>PAUSE</span></li>
+          <li><kbd>M</kbd><span>MUTE</span></li>
+        </ul>
+        <div class="tips">YOU START DEAD LAST.<br>KICK RIVALS OFF THEIR BIKES.<br>HIT THE TRUCK RAMPS TO FLY<br>OVER THE PACK!</div>
+      </div>
+    </div>
+    <div class="press blink">PRESS ENTER TO RACE</div>
+    <div class="foot">FREE PLAY &#9679; CREDITS 99</div>
+  </div>
+
+  <!-- ===================== PAUSE ===================== -->
+  <div id="pause" class="screen hidden">
+    <div class="panel dialog">
+      <div class="ptitle center">&#9632; PAUSED &#9632;</div>
+      <div class="opt start" data-act="resume"><span class="name">RESUME</span></div>
+      <div class="opt start" data-act="restart"><span class="name">RESTART RACE</span></div>
+      <div class="opt start" data-act="menu"><span class="name">QUIT TO MENU</span></div>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS ===================== -->
+  <div id="results" class="screen hidden">
+    <div class="panel dialog results">
+      <div class="ptitle center">RACE RESULTS</div>
+      <div id="resplace" class="resplace">1ST</div>
+      <table id="restable"></table>
+      <div id="resstats"></div>
+      <div class="btnrow">
+        <div class="opt start" data-act="again"><span class="name">RACE AGAIN</span></div>
+        <div class="opt start" data-act="menu"><span class="name">MAIN MENU</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading" class="screen"><div class="press blink">LOADING...</div></div>
+  <div id="crt"></div>
+
+  <script src="js/lib/three.min.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/racer.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
