@@ -218,7 +218,7 @@
   // =====================================================================================
   class Game {
     constructor() {
-      this.opts = { ai: 7, laps: 3, diff: 1, color: 0, pixel: false, music: true };
+      this.opts = { ai: BB.MOBILE ? 5 : 7, laps: 3, diff: 1, color: 0, pixel: false, music: true, gfx: BB.MOBILE ? 0 : 1 };
       try { Object.assign(this.opts, JSON.parse(localStorage.getItem('bb_opts') || '{}')); } catch (e) { /* storage blocked */ }
       this.opts.ai = BB.clamp(this.opts.ai | 0, 1, 15);
       this.state = 'loading';
@@ -235,12 +235,15 @@
       this.feedItems = [];
       this.msgT = 0;
       this.camLook = new THREE.Vector3();
+      this.touchMode = false;
+      this.touchSteer = 0;
+      this.touchBrake = false;
       BB.audio.musicWanted = !!this.opts.music;
     }
 
     init() {
       const view = document.getElementById('view');
-      const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
+      const r = (this.renderer = new THREE.WebGLRenderer({ antialias: !BB.MOBILE, powerPreference: 'high-performance' }));
       r.setSize(innerWidth, innerHeight);
       r.shadowMap.enabled = true;
       r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -258,12 +261,15 @@
       this.fx = new Effects(this);
       this.minimap = new Minimap(this);
       this.setupUI();
+      this.setupTouch();
+      this.applyGraphics();
       this.applyPixelMode();
       this.onResize();
       window.addEventListener('resize', () => this.onResize());
       window.addEventListener('keydown', (e) => this.onKey(e, true));
       window.addEventListener('keyup', (e) => this.onKey(e, false));
       window.addEventListener('blur', () => { this.keys = {}; if (this.state === 'race' || this.state === 'countdown') this.pause(true); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden && (this.state === 'race' || this.state === 'countdown')) this.pause(true); });
       this.buildGrid();
       this.setState('menu');
       document.getElementById('loading').classList.add('hidden');
@@ -314,7 +320,7 @@
       scene.add(new THREE.HemisphereLight(0xcfe2ff, 0x5e5236, 0.85));
       const sun = (this.sun = new THREE.DirectionalLight(0xfff0da, 2.8));
       sun.castShadow = true;
-      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.mapSize.set(BB.MOBILE ? 1024 : 2048, BB.MOBILE ? 1024 : 2048);
       const sc = sun.shadow.camera;
       sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 10; sc.far = 500;
       sun.shadow.bias = -0.0004;
@@ -614,6 +620,7 @@
     }
 
     startRace() {
+      if (this.touchMode) this.goFullscreen();
       BB.audio.init();
       if (this.opts.music) BB.audio.startMusic();
       this.buildGrid();
@@ -665,6 +672,8 @@
     pause(on) {
       if (on && (this.state === 'race' || this.state === 'countdown' || this.state === 'finished')) {
         this.prevState = this.state;
+        this.touchSteer = 0;
+        this.touchBrake = false;
         this.setState('paused');
         this.dlgSel = 0;
         this.renderDialog('pause');
@@ -747,9 +756,11 @@
 
     readPlayerInput() {
       const k = this.keys, inp = this.player.input;
-      inp.throttle = k.ArrowUp || k.KeyW ? 1 : 0;
-      inp.brake = k.ArrowDown || k.KeyS ? 1 : 0;
-      inp.steer = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0);
+      const touch = this.touchMode;
+      // on touch screens the gas is automatic: you only steer, kick and brake
+      inp.throttle = k.ArrowUp || k.KeyW || (touch && !this.touchBrake) ? 1 : 0;
+      inp.brake = k.ArrowDown || k.KeyS || this.touchBrake ? 1 : 0;
+      inp.steer = BB.clamp((k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + this.touchSteer, -1, 1);
     }
 
     updateCamera(dt) {
@@ -759,8 +770,8 @@
         this.orbit += dt * 0.12;
         const centerP = P ? (P.p + 10) / 2 - 8 : -20;
         const c = T.toWorld(centerP, 0, 1.0, _v);
-        const r = 17 + Math.sin(this.orbit * 0.7) * 3;
-        cam.position.set(c.x + Math.cos(this.orbit) * r, c.y + 4.5 + Math.sin(this.orbit * 0.5) * 1.5, c.z + Math.sin(this.orbit) * r);
+        // elliptical orbit that stays between the guard rails (never inside the grandstand)
+        T.toWorld(centerP + Math.cos(this.orbit) * (16 + Math.sin(this.orbit * 0.7) * 3), Math.sin(this.orbit) * 9.5, 4.5 + Math.sin(this.orbit * 0.5) * 1.5, cam.position);
         cam.lookAt(c);
       } else if (this.state === 'results') {
         this.orbit += dt * 0.25;
@@ -793,6 +804,7 @@
         cam.position.add(_v2.set(BB.rand(-s, s), BB.rand(-s, s), BB.rand(-s, s)));
         this.shake = Math.max(0, this.shake - dt * 1.6);
       }
+      if (cam.aspect < 1) fov *= 1 + 0.75 * (1 - cam.aspect); // keep a usable view in portrait
       if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = BB.damp(cam.fov, fov, 4, dt); cam.updateProjectionMatrix(); }
     }
 
@@ -909,6 +921,70 @@
       document.getElementById('view').addEventListener('click', () => this.ensureAudio());
     }
 
+    enableTouch() {
+      if (this.touchMode) return;
+      this.touchMode = true;
+      document.body.classList.add('touch');
+      this.renderMenu();
+    }
+
+    setupTouch() {
+      if (BB.MOBILE) this.enableTouch();
+      window.addEventListener('touchstart', () => this.enableTouch(), { once: true, passive: true });
+      document.addEventListener('contextmenu', (e) => { if (this.touchMode) e.preventDefault(); });
+      const pad = document.getElementById('steerpad'), knob = document.getElementById('steerknob');
+      let steerId = null;
+      const steerTo = (e) => {
+        const r = pad.getBoundingClientRect();
+        this.touchSteer = BB.clamp((e.clientX - (r.left + r.width / 2)) / (r.width * 0.32), -1, 1);
+        knob.style.transform = `translateX(${this.touchSteer * r.width * 0.36}px)`;
+      };
+      const steerEnd = (e) => {
+        if (e.pointerId !== steerId) return;
+        steerId = null;
+        this.touchSteer = 0;
+        knob.style.transform = '';
+        pad.classList.remove('on');
+      };
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.ensureAudio();
+        steerId = e.pointerId;
+        try { pad.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+        pad.classList.add('on');
+        steerTo(e);
+      });
+      pad.addEventListener('pointermove', (e) => { if (e.pointerId === steerId) steerTo(e); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, steerEnd);
+
+      const press = (id, down, up) => {
+        const el = document.getElementById(id);
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          this.ensureAudio();
+          el.classList.add('on');
+          try { el.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+          down();
+        });
+        const end = () => { el.classList.remove('on'); if (up) up(); };
+        for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, end);
+      };
+      press('tkick', () => this.playerKick(0));
+      press('tbrake', () => { this.touchBrake = true; }, () => { this.touchBrake = false; });
+      press('tpause', () => this.pause(true));
+      press('tcam', () => { this.camMode = (this.camMode + 1) % 2; });
+    }
+
+    goFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement || !el.requestFullscreen) return;
+      try {
+        el.requestFullscreen({ navigationUI: 'hide' })
+          .then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); })
+          .catch(() => {});
+      } catch (e) { /* fullscreen not allowed here */ }
+    }
+
     ensureAudio() {
       BB.audio.init();
       if (this.opts.music) BB.audio.startMusic();
@@ -921,6 +997,7 @@
       else if (k === 'diff') { o.diff = (o.diff + dir + 3) % 3; this.buildGrid(); }
       else if (k === 'color') { o.color = (o.color + dir + PLAYER_COLORS.length) % PLAYER_COLORS.length; this.buildGrid(); }
       else if (k === 'pixel') { o.pixel = !o.pixel; this.applyPixelMode(); }
+      else if (k === 'gfx') { o.gfx = o.gfx ? 0 : 1; this.applyGraphics(); }
       else if (k === 'music') {
         o.music = !o.music;
         BB.audio.musicWanted = o.music;
@@ -939,6 +1016,7 @@
         diff: DIFF_KEYS[o.diff],
         color: `<span class="swatch" style="background:${BB.hexCss(PLAYER_COLORS[o.color].paint)}"></span>${PLAYER_COLORS[o.color].label}`,
         pixel: o.pixel ? 'ON' : 'OFF',
+        gfx: o.gfx ? 'HIGH' : 'LOW',
         music: o.music ? 'ON' : 'OFF',
       };
       this.menuRows.forEach((row, i) => {
@@ -957,6 +1035,12 @@
       else if (act === 'menu') { this.buildGrid(); this.setState('menu'); }
     }
 
+    applyGraphics() {
+      // LOW: no real-time shadows and a 1x render scale (much faster on phones and older laptops)
+      this.sun.castShadow = !!this.opts.gfx;
+      this.onResize();
+    }
+
     applyPixelMode() {
       document.body.classList.toggle('pixel', this.opts.pixel);
       this.onResize();
@@ -966,7 +1050,8 @@
     }
     onResize() {
       if (!this.renderer) return;
-      const pr = this.opts.pixel ? Math.min(1, 300 / innerHeight) : Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = window.devicePixelRatio || 1;
+      const pr = this.opts.pixel ? Math.min(1, 300 / innerHeight) : this.opts.gfx ? Math.min(dpr, BB.MOBILE ? 1.5 : 2) : Math.min(dpr, 1);
       this.renderer.setPixelRatio(pr);
       this.renderer.setSize(innerWidth, innerHeight);
       this.camera.aspect = innerWidth / innerHeight;

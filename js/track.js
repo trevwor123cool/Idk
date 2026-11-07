@@ -231,7 +231,7 @@
     }
 
     buildTerrain(scene) {
-      const size = 2900, seg = 250;
+      const size = 2900, seg = BB.MOBILE ? 170 : 250;
       const geo = new THREE.PlaneGeometry(size, size, seg, seg);
       geo.rotateX(-Math.PI / 2);
       geo.translate(this.cx, 0, this.cz);
@@ -300,6 +300,7 @@
         { geo: rock, n: 260, minD: 18, scale: [0.4, 2.2], tint: 0.12, sink: 0.3 },
         { geo: bush, n: 700, minD: 15, scale: [0.6, 1.5], tint: 0.2, near: true },
       ];
+      if (BB.MOBILE) specs.forEach((sp) => { sp.n = Math.round(sp.n * 0.55); });
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3(), cc = new THREE.Color();
       for (const sp of specs) {
         const inst = new THREE.InstancedMesh(sp.geo, vegMat, sp.n);

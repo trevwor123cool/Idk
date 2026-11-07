@@ -31,6 +31,9 @@ window.BB = window.BB || {};
   BB.hexCss = (hex) => '#' + hex.toString(16).padStart(6, '0');
 
   BB.FONT = '"Press Start 2P", "Courier New", monospace';
+  // phones / tablets get touch controls and lighter default graphics
+  BB.MOBILE = !!((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
 
   // ------------------------------------------------------------------ canvas textures
   BB.canvas = (w, h) => {

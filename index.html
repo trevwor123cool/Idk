@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>BLACKTOP BRAWL</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,13 @@
     <div id="feed"></div>
     <div id="bigmsg"></div>
     <div id="countdown"></div>
-    <div id="hint"><b>K</b> KICK &nbsp; <b><i class="ar">&#9664;&#9654;</i></b> STEER &nbsp; <b><i class="ar">&#9650;</i></b> GAS &nbsp; <b><i class="ar">&#9660;</i></b> BRAKE &nbsp; <b>P</b> PAUSE</div>
+    <div id="touch" class="touch-only">
+      <div id="steerpad"><b class="ar">&#9664;</b><i id="steerknob"></i><b class="ar">&#9654;</b></div>
+      <div id="tbrake" class="tbtn">BRAKE</div>
+      <div id="tkick" class="tbtn kick">KICK</div>
+      <div id="tsys"><div id="tpause" class="tbtn small">II</div><div id="tcam" class="tbtn small">CAM</div></div>
+    </div>
+    <div id="hint" class="kb-only"><b>K</b> KICK &nbsp; <b><i class="ar">&#9664;&#9654;</i></b> STEER &nbsp; <b><i class="ar">&#9650;</i></b> GAS &nbsp; <b><i class="ar">&#9660;</i></b> BRAKE &nbsp; <b>P</b> PAUSE</div>
   </div>
 
   <!-- ===================== MENU ===================== -->
@@ -56,12 +62,13 @@
         <div class="opt" data-k="diff"><span class="name">DIFFICULTY</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
         <div class="opt" data-k="color"><span class="name">YOUR BIKE</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
         <div class="opt" data-k="pixel"><span class="name">PIXEL MODE</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
+        <div class="opt" data-k="gfx"><span class="name">GRAPHICS</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
         <div class="opt" data-k="music"><span class="name">MUSIC</span><span class="val"><b class="arrow l">&#9664;</b><span class="v"></span><b class="arrow r">&#9654;</b></span></div>
         <div class="opt start" data-k="start"><span class="name">&#9658; START RACE &#9668;</span></div>
       </div>
       <div class="panel" id="controls">
         <div class="ptitle">CONTROLS</div>
-        <ul>
+        <ul class="kb-only">
           <li><kbd class="ar">&#9650;</kbd><kbd>W</kbd><span>GAS</span></li>
           <li><kbd class="ar">&#9660;</kbd><kbd>S</kbd><span>BRAKE</span></li>
           <li><kbd class="ar">&#9664;</kbd><kbd class="ar">&#9654;</kbd><kbd>A</kbd><kbd>D</kbd><span>STEER</span></li>
@@ -71,10 +78,18 @@
           <li><kbd>P</kbd><kbd>ESC</kbd><span>PAUSE</span></li>
           <li><kbd>M</kbd><span>MUTE</span></li>
         </ul>
+        <ul class="touch-only">
+          <li><kbd class="ar">&#9664;</kbd><kbd class="ar">&#9654;</kbd><span>STEER PAD (LEFT THUMB)</span></li>
+          <li><kbd class="hot">KICK</kbd><span>KICK! (AUTO-AIMS)</span></li>
+          <li><kbd>BRAKE</kbd><span>SLOW DOWN</span></li>
+          <li><kbd>GAS</kbd><span>AUTOMATIC</span></li>
+          <li><kbd>II</kbd><span>PAUSE</span></li>
+        </ul>
         <div class="tips">YOU START DEAD LAST.<br>KICK RIVALS OFF THEIR BIKES.<br>HIT THE TRUCK RAMPS TO FLY<br>OVER THE PACK!</div>
       </div>
     </div>
-    <div class="press blink">PRESS ENTER TO RACE</div>
+    <div class="touchhelp touch-only">GAS IS AUTOMATIC &#9679; STEER WITH THE LEFT PAD &#9679; TAP KICK!</div>
+    <div class="press blink kb-only">PRESS ENTER TO RACE</div>
     <div class="foot">FREE PLAY &#9679; CREDITS 99</div>
   </div>
 
