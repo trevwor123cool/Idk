@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0614" />
+  <title>Void Pulse</title>
+  <meta name="description" content="A rhythm platformer with 8 game modes, black holes, a level editor and four hand-made levels." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <div id="ui">
+    <!-- ================= MAIN MENU ================= -->
+    <section id="scr-menu" class="screen">
+      <div class="logo" aria-label="Void Pulse"><span class="l1">VOID</span><span class="l2">PULSE</span></div>
+      <div class="menu-row">
+        <button class="round-btn side" id="btn-icons" title="Icon kit"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8"/></svg><span>Icons</span></button>
+        <button class="round-btn play" id="btn-play" title="Play"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <button class="round-btn side" id="btn-create" title="Create"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span>Create</span></button>
+      </div>
+      <div class="menu-foot">
+        <button class="chip" id="btn-help">How to play</button>
+        <button class="chip" id="btn-settings">Settings</button>
+      </div>
+      <p class="tagline">8 game modes · black holes · level editor</p>
+    </section>
+
+    <!-- ================= LEVEL SELECT ================= -->
+    <section id="scr-levels" class="screen hidden">
+      <button class="back-btn" data-back="menu" aria-label="Back">&#x2039;</button>
+      <div class="carousel">
+        <button class="arrow" id="lv-prev" aria-label="Previous level">&#x2039;</button>
+        <div class="level-card" id="lv-card">
+          <canvas id="lv-face" width="160" height="160"></canvas>
+          <div class="lv-info">
+            <div class="lv-name" id="lv-name"></div>
+            <div class="lv-meta"><span id="lv-diff"></span><span id="lv-stars"></span></div>
+            <div class="lv-modes" id="lv-modes"></div>
+            <div class="bar"><div class="fill" id="lv-best"></div><span id="lv-best-t"></span></div>
+            <div class="bar practice"><div class="fill" id="lv-pbest"></div><span id="lv-pbest-t"></span></div>
+            <div class="lv-buttons">
+              <button class="btn primary" id="lv-go">Play</button>
+              <button class="btn" id="lv-practice">Practice</button>
+              <button class="btn ghost" id="lv-edit" title="Open a copy in the editor to see how it is decorated">Open in editor</button>
+            </div>
+          </div>
+        </div>
+        <button class="arrow" id="lv-next" aria-label="Next level">&#x203A;</button>
+      </div>
+      <div class="dots" id="lv-dots"></div>
+    </section>
+
+    <!-- ================= CREATE ================= -->
+    <section id="scr-create" class="screen hidden">
+      <button class="back-btn" data-back="menu" aria-label="Back">&#x2039;</button>
+      <h2 class="title">Your levels</h2>
+      <div class="create-actions">
+        <button class="btn primary" id="cr-new">+ New level</button>
+        <button class="btn" id="cr-import">Import code</button>
+      </div>
+      <div class="level-list" id="cr-list"></div>
+    </section>
+
+    <!-- ================= ICON KIT ================= -->
+    <section id="scr-icons" class="screen hidden">
+      <button class="back-btn" data-back="menu" aria-label="Back">&#x2039;</button>
+      <h2 class="title">Icon kit</h2>
+      <canvas id="ic-preview" width="720" height="120"></canvas>
+      <div class="ic-section"><h3>Style</h3><div class="ic-styles" id="ic-styles"></div></div>
+      <div class="ic-section"><h3>Primary</h3><div class="swatches" id="ic-c1"></div></div>
+      <div class="ic-section"><h3>Secondary</h3><div class="swatches" id="ic-c2"></div></div>
+    </section>
+
+    <!-- ================= SETTINGS / HELP (modal screens) ================= -->
+    <section id="scr-settings" class="screen modal hidden">
+      <div class="panel">
+        <h2>Settings</h2>
+        <label class="row">Music <input type="range" id="set-music" min="0" max="1" step="0.05" /></label>
+        <label class="row">Sound effects <input type="range" id="set-sfx" min="0" max="1" step="0.05" /></label>
+        <label class="row check"><input type="checkbox" id="set-hitbox" /> Show player hitbox</label>
+        <label class="row check"><input type="checkbox" id="set-auto" checked /> Auto checkpoints in practice</label>
+        <button class="btn danger" id="set-reset">Reset progress</button>
+        <button class="btn primary" data-back="menu">Done</button>
+      </div>
+    </section>
+    <section id="scr-help" class="screen modal hidden">
+      <div class="panel help">
+        <h2>How to play</h2>
+        <p><b>Click, tap, Space or &uarr;</b> is your only button. Reach the end without touching spikes, saws, walls or the core of a black hole.</p>
+        <div class="help-grid">
+          <div><b class="m cube">Cube</b> hold to jump (hold to bunny-hop).</div>
+          <div><b class="m ship">Ship</b> hold to fly up, release to fall.</div>
+          <div><b class="m ball">Ball</b> click on a surface to flip gravity.</div>
+          <div><b class="m ufo">UFO</b> each click is a small hop, in the air too.</div>
+          <div><b class="m wave">Wave</b> hold to go up at 45&deg;, release to go down.</div>
+          <div><b class="m robot">Robot</b> hold longer to jump higher.</div>
+          <div><b class="m spider">Spider</b> click to teleport to the opposite surface.</div>
+          <div><b class="m swing">Swing</b> each click flips gravity, in the air too.</div>
+        </div>
+        <p><b>Orbs</b> activate when you click while touching them. <b>Pads</b> launch you on contact. <span class="o y">Yellow</span> jump, <span class="o p">pink</span> small, <span class="o r">red</span> big, <span class="o b">blue</span> flip gravity, <span class="o g">green</span> flip + jump, <span class="o k">black</span> slam down.</p>
+        <p><b>Black holes</b> pull you toward them. Their glow is harmless, only the black core kills.</p>
+        <p><b>Practice mode</b> adds checkpoints: <kbd>Z</kbd> place, <kbd>X</kbd> remove (or the on-screen buttons). <kbd>Esc</kbd> pauses, <kbd>R</kbd> restarts.</p>
+        <button class="btn primary" data-back="menu">Got it</button>
+      </div>
+    </section>
+
+    <!-- ================= IN-GAME HUD ================= -->
+    <div id="hud" class="hidden">
+      <button class="hud-btn" id="hud-pause" aria-label="Pause">&#10074;&#10074;</button>
+      <div id="hud-practice" class="hidden">
+        <button class="hud-btn green" id="hud-cp-add" aria-label="Place checkpoint">&#9670;+</button>
+        <button class="hud-btn red" id="hud-cp-del" aria-label="Remove checkpoint">&#9670;&minus;</button>
+      </div>
+    </div>
+    <div id="ovl-pause" class="overlay hidden">
+      <div class="panel">
+        <h2 id="pause-title">Paused</h2>
+        <div class="pause-bars">
+          <div class="bar"><div class="fill" id="pause-best"></div><span id="pause-best-t"></span></div>
+          <div class="bar practice"><div class="fill" id="pause-pbest"></div><span id="pause-pbest-t"></span></div>
+        </div>
+        <div class="pause-buttons">
+          <button class="btn primary" id="pause-resume">Resume</button>
+          <button class="btn" id="pause-restart">Restart</button>
+          <button class="btn" id="pause-practice">Practice</button>
+          <button class="btn ghost" id="pause-exit">Exit</button>
+        </div>
+        <label class="row">Music <input type="range" id="pause-music" min="0" max="1" step="0.05" /></label>
+      </div>
+    </div>
+    <div id="ovl-complete" class="overlay hidden">
+      <div class="panel complete">
+        <h2 id="cmp-title">Level complete!</h2>
+        <div class="cmp-stats" id="cmp-stats"></div>
+        <div class="pause-buttons">
+          <button class="btn primary" id="cmp-again">Play again</button>
+          <button class="btn" id="cmp-menu">Menu</button>
+        </div>
+      </div>
+    </div>
+    <div id="rotate-hint" class="hidden">Turn your phone sideways for a bigger view</div>
+
+    <!-- ================= EDITOR ================= -->
+    <div id="ed" class="hidden">
+      <div class="ed-top">
+        <button class="ed-btn" id="ed-exit" title="Save and exit">&#x2039; Exit</button>
+        <input id="ed-name" class="ed-name" maxlength="40" aria-label="Level name" />
+        <div class="ed-spacer"></div>
+        <button class="ed-btn icon" id="ed-undo" title="Undo (Ctrl+Z)">&#x21B6;</button>
+        <button class="ed-btn icon" id="ed-redo" title="Redo (Ctrl+Y)">&#x21B7;</button>
+        <button class="ed-btn icon toggle on" id="ed-grid" title="Grid (G)">#</button>
+        <button class="ed-btn icon toggle" id="ed-snap" title="Free placement (no grid snap)">&#x2316;</button>
+        <button class="ed-btn icon toggle" id="ed-preview" title="Preview colour triggers at the camera">&#x25D0;</button>
+        <button class="ed-btn" id="ed-settings" title="Level settings">&#9881; Level</button>
+        <button class="ed-btn" id="ed-save" title="Save (Ctrl+S)">Save</button>
+        <button class="ed-btn play" id="ed-test" title="Playtest from start (P)">&#9654; Test</button>
+        <button class="ed-btn play alt" id="ed-test-sp" title="Playtest from the start position object left of the view">&#9654;| Start pos</button>
+      </div>
+      <div class="ed-tools">
+        <button class="tool on" data-tool="build" title="Build (1)">Build</button>
+        <button class="tool" data-tool="edit" title="Edit / select (2)">Edit</button>
+        <button class="tool" data-tool="delete" title="Delete (3)">Delete</button>
+        <button class="tool" data-tool="pan" title="Pan (4) — or drag with right mouse / two fingers">Pan</button>
+        <div class="ed-rot">
+          <button class="tool sm" id="ed-rotl" title="Rotate left (Shift+R)">&#x27F2;</button>
+          <button class="tool sm" id="ed-rotr" title="Rotate right (R)">&#x27F3;</button>
+        </div>
+        <div class="ed-zoom">
+          <button class="tool sm" id="ed-zin" title="Zoom in">+</button>
+          <button class="tool sm" id="ed-zout" title="Zoom out">&minus;</button>
+        </div>
+      </div>
+      <div class="ed-props hidden" id="ed-props"></div>
+      <div class="ed-bottom">
+        <div class="ed-cats" id="ed-cats"></div>
+        <div class="ed-palette" id="ed-palette"></div>
+      </div>
+      <div class="ed-status" id="ed-status"></div>
+    </div>
+
+    <div id="modal" class="overlay hidden"><div class="panel" id="modal-body"></div></div>
+    <div id="toast"></div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/builder.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/decor.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
