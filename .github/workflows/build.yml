@@ -1,0 +1,75 @@
+name: Build Geode Mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+        - name: Windows
+          os: windows-latest
+
+        - name: macOS
+          os: macos-latest
+
+        - name: iOS
+          os: macos-latest
+          target: iOS
+
+        - name: Android32
+          os: ubuntu-latest
+          target: Android32
+
+        - name: Android64
+          os: ubuntu-latest
+          target: Android64
+
+    name: ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the mod
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          combine: true
+          target: ${{ matrix.config.target }}
+
+  package:
+    name: Package builds
+    runs-on: ubuntu-latest
+    needs: ['build']
+    permissions:
+      contents: write
+
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Build Output
+          path: ${{ steps.build.outputs.build-output }}
+
+      # Also save the finished .geode on its own branch, so it can be
+      # downloaded straight from the repo page (no zip, works on a phone).
+      - name: Save .geode to the genetics-quiz-build-2.2081 branch
+        shell: bash
+        run: |
+          mkdir publish
+          cp "${{ steps.build.outputs.build-output }}"/*.geode publish/
+          cd publish
+          printf '# Genetics Quiz build\n\nDownload `studydash.genetics-quiz.geode` and put it in your Geode mods folder.\n\nBuilt from commit %s.\n' "${{ github.sha }}" > README.md
+          git init -q -b genetics-quiz-build-2.2081
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Built .geode from ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" genetics-quiz-build-2.2081
