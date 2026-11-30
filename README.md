@@ -13,8 +13,8 @@ Made for **Geode v6** and **Geometry Dash 2.2091**.
 2. Open the repository's **Actions** tab. A run called **Build Geode Mod** starts by itself.
    If it doesn't, pick **Build Geode Mod** on the left, then **Run workflow**.
 3. Wait for all the green checks (about 10 minutes).
-4. Open the finished run, scroll to **Artifacts**, and download **Build Output**.
-5. Unzip it. Inside is `studydash.genetics-quiz.geode`.
+4. Easiest: switch to the **genetics-quiz-build** branch the build creates and download `studydash.genetics-quiz.geode` from there.
+5. Or open the finished run, scroll to **Artifacts**, download **Build Output** and unzip it.
 
 ## Install it
 
